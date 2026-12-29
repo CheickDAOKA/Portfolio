@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portfolio
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Site portfolio personnel développé avec **Laravel** et **Livewire**. Il présente mes projets, mes compétences et mon parcours, et propose un formulaire de contact qui m'envoie les messages par email.
 
-## About Laravel
+## Fonctionnalités
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Présentation des projets (filtrage par catégorie, projets mis en avant)
+- Section compétences avec niveaux de maîtrise
+- Section parcours (formations, stages, expériences)
+- Formulaire de contact : message enregistré en base et envoyé par email
+- Administration des projets, compétences et parcours, réservée à l'environnement local (`APP_ENV=local`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack technique
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.4, Laravel 13, Livewire 4
+- Tailwind CSS 4 et Vite
+- Resend (`resend/resend-laravel`) disponible pour l'envoi d'emails
+- Base de données : SQLite en local, PostgreSQL (Supabase) en production
+- Docker (Nginx + PHP-FPM) pour le déploiement
 
-## Learning Laravel
+## Prérequis
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.4 et Composer
+- Node.js et npm
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation locale
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Cette commande installe les dépendances, crée le fichier `.env` à partir de `.env.example`, génère la clé d'application, lance les migrations puis compile les assets.
 
-## Contributing
+Pour remplir le portfolio avec le contenu de départ :
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan db:seed --class=ProjectSeeder
+php artisan db:seed --class=SkillSeeder
+php artisan db:seed --class=JourneySeeder
+```
 
-## Code of Conduct
+## Utilisation
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer dev      # serveur de développement
+npm run build     # compilation des assets pour la production
+composer test     # tests
+```
 
-## Security Vulnerabilities
+## Déploiement (Render + Supabase)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+L'application se déploie avec le `Dockerfile` du dépôt sur un Web Service Render de type **Docker**. La base de données est un projet **Supabase** (PostgreSQL).
 
-## License
+Au démarrage, `docker/entrypoint.sh` exécute les migrations, charge les seeders (projets, compétences, parcours) et active les caches de production. Le port d'écoute est adapté automatiquement à la variable `PORT` fournie par Render.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Variables d'environnement à définir sur Render
+
+| Variable | Rôle |
+|---|---|
+| `APP_NAME`, `APP_ENV=production`, `APP_DEBUG=false` | Configuration de l'application |
+| `APP_KEY` | Clé de chiffrement Laravel (`php artisan key:generate --show`) |
+| `APP_URL` | URL publique du service |
+| `DB_CONNECTION=pgsql` | Utilise PostgreSQL |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Identifiants du **Session pooler** Supabase (port `5432`) |
+| `DB_SSLMODE=require` | Connexion SSL obligatoire |
+| `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION` | `database` |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Envoi des emails du formulaire de contact |
+
+> Ne jamais publier de valeurs secrètes (mot de passe de base, mot de passe d'application Gmail, `APP_KEY`) dans le dépôt : elles se saisissent uniquement dans l'interface Render.
+
+## Structure du projet
+
+```
+app/            Contrôleurs, modèles, composants Livewire, mails, middleware
+config/         Configuration Laravel
+database/       Migrations et seeders
+docker/         Configuration Nginx et script d'entrée du conteneur
+public/         Point d'entrée web et assets compilés
+resources/      Vues Blade, CSS et JavaScript
+routes/         Routes web
+tests/          Tests automatisés
+Dockerfile      Image de production
+```
