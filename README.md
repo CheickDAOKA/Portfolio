@@ -21,6 +21,12 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Deploying on Render
+
+Create a Render Web Service using the Docker runtime. The repository includes a `Dockerfile`; the container builds frontend assets, runs database migrations, and listens on Render's assigned port.
+
+Set `APP_KEY` to the value from `php artisan key:generate --show`, and configure `APP_ENV=production` and `APP_DEBUG=false` in the Render environment. The default SQLite database is ephemeral on Render; use a Render PostgreSQL database for persistent application data.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
