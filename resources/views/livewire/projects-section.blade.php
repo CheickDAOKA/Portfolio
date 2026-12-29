@@ -1,9 +1,13 @@
 <?php
 
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 new class extends Component
 {
+    public const CATEGORIES = ['Tous', 'Mobile', 'Frontend', 'Full-Stack', 'Web3'];
+
+    #[Locked]
     public string $filter = 'Tous';
 
     public function getProjectsProperty()
@@ -15,8 +19,12 @@ new class extends Component
         return \App\Models\Project::where('category', $this->filter)->get();
     }
 
-    public function setFilter($category)
+    public function setFilter(string $category)
     {
+        if (! in_array($category, self::CATEGORIES, true)) {
+            return;
+        }
+
         $this->filter = $category;
     }
 };
@@ -93,7 +101,7 @@ new class extends Component
                         
                         {{-- Lien d'action --}}
                         <div class="mt-auto pt-4 border-t border-gray-100 dark:border-gray-700">
-                            <a href="{{ $project->project_url ?? $project->github_url ?? '#' }}" class="inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors group/link" target="_blank">
+                            <a href="{{ $project->project_url ?? $project->github_url ?? '#' }}" class="inline-flex items-center gap-2 text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors group/link" target="_blank" rel="noopener noreferrer">
                                 Explorer le projet
                                 <svg class="w-4 h-4 transform group-hover/link:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>

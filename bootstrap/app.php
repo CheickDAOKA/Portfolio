@@ -12,7 +12,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Render/Railway placent l'app derrière un proxy : nécessaire pour la vraie IP
+        // du visiteur (limite d'envoi du formulaire de contact) et la détection HTTPS.
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'local.only' => \App\Http\Middleware\LocalOnly::class,
+        ]);
+
+        $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

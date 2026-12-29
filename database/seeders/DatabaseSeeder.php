@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ProjectSeeder::class,
             SkillSeeder::class,
+            JourneySeeder::class,
         ]);
     }
 }
